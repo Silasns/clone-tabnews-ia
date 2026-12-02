@@ -11,12 +11,6 @@ export default function Confete() {
   const [terminou, setTerminou] = useState(false);
 
   useEffect(() => {
-    // quem pede menos movimento no sistema não vê o confete
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setTerminou(true);
-      return;
-    }
-
     function medir() {
       setTamanho({ largura: window.innerWidth, altura: window.innerHeight });
     }
