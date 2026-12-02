@@ -1,47 +1,48 @@
-import Porta from "./porta";
+import { connection } from "next/server";
+import Confete from "./confete";
 
-export default function Home() {
+const URL_TABNEWS = "https://www.tabnews.com.br";
+
+// O total vem do cabeçalho de paginação da API pública, pedindo só 1 item.
+async function buscarTotalDeConteudos() {
+  try {
+    const resposta = await fetch(`${URL_TABNEWS}/api/v1/contents?page=1&per_page=1&strategy=new`, {
+      cache: "no-store",
+    });
+    if (!resposta.ok) return null;
+    const total = Number(resposta.headers.get("x-pagination-total-rows"));
+    return Number.isFinite(total) ? total : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function Home() {
+  await connection(); // renderiza a cada acesso, sem prerender no build
+  const total = await buscarTotalDeConteudos();
+
   return (
-    <main>
-      <section className="hero">
-        <h1 className="destaque">ente</h1>
-        <div className="divisor" aria-hidden="true"></div>
-        <p className="texto">
-          (...)a minha alma, despindo-se inocentemente perante o seu carinho. Me pego pensando
-          <em>“você nunca mais se sentir sozinho”</em>
-        </p>
-        <p className="autora">autora SESCC.SUN</p>
-        <span className="dica">role</span>
-      </section>
+    <main className="construcao">
+      <Confete />
+      <p className="selo">Em construção</p>
+      <h1 className="frase">
+        Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem trabalha
+        com tecnologia e precisa consumir conteúdos com valor concreto.
+      </h1>
 
-      <Porta>
-        <div className="palco">
-          <div className="batente">
-            <div className="interior">
-              <p>para você</p>
-              <a
-                className="botao"
-                href="https://wa.me/5571999557110?text=Vamos%20sair%20hoje%20pra%20comer%2C%20eu%20pago%20te%20amo%21"
-                target="_blank"
-                rel="noopener"
-              >
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 21s-7.5-4.6-10-9.2C.3 8.6 2.2 4.5 6 4.5c2.2 0 3.5 1.2 4.2 2.3h.1c.7-1.1 2-2.3 4.2-2.3 3.8 0 5.7 4.1 4 7.3C19.5 16.4 12 21 12 21z" />
-                </svg>
-                Te amo
-              </a>
-            </div>
-            <div className="folha esq" aria-hidden="true">
-              <span className="macaneta"></span>
-            </div>
-            <div className="folha dir" aria-hidden="true">
-              <span className="macaneta"></span>
-            </div>
-          </div>
-        </div>
-      </Porta>
+      <p className="contador">
+        {total === null ? (
+          "Não foi possível carregar o total de conteúdos agora."
+        ) : (
+          <>
+            <strong>{total.toLocaleString("pt-BR")}</strong> conteúdos publicados no TabNews
+          </>
+        )}
+      </p>
 
-      <footer className="rodape">SESCC.SUN</footer>
+      <a className="link" href={URL_TABNEWS} target="_blank" rel="noopener noreferrer">
+        Acesse o TabNews oficial
+      </a>
     </main>
   );
 }
